@@ -1,0 +1,64 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/jinja
+- Local repo: /tmp/bugbash_gen-case__jinja__async-string-iteration__logic-algorithm__76a671d9_claude-opus-4.6_78je8s_8/repo  (read & edit files here)
+- Docker container: bugbash-30f8a80b  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Nested for-loops over strings broken in async mode after upgrade
+
+Hi, I just upgraded Jinja2 to the latest version and something is broken with nested for-loops when using `enable_async=True`.
+
+I have a template that renders a grid/table layout. The outer loop goes through rows (which are strings), and the inner loop goes through each character of the row. This has worked fine for years.
+
+After upgrading, the inner loop only runs once per row instead of once per character. So instead of getting one cell per character, I get one cell containing the whole string.
+
+For example, I pass `table=["ab", "cd"]` and my template looks roughly like:
+
+```
+{% for row in table %}
+  {% for cell in row %}
+    [{{ cell }}]
+  {% endfor %}
+{% endfor %}
+```
+
+Before the upgrade this would give me `[a][b][c][d]` but now it gives me `[ab][cd]`. It's like the inner loop treats each string as a single item instead of iterating through the characters.
+
+The weird part is that this ONLY happens when I use `enable_async=True`. If I turn off async mode, it works fine. So there seems to be some inconsistency between how sync and async rendering handle string iteration.
+
+This is causing issues for a reporting dashboard I maintain where we use character-level grid rendering. My users are seeing garbled layouts where columns are collapsed together.
+
+I'm running Python 3.11 on Ubuntu 22.04. Not sure if this might be related to some Python version issue with async iterators, or maybe a dependency update broke something?
+
+Would appreciate any help tracking this down. Happy to provide more details if needed.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-30f8a80b bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__jinja__async-string-iteration__logic-algorithm__76a671d9_claude-opus-4.6_78je8s_8/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-30f8a80b bash -c "cd /repo && python3 -m pytest tests/test_async.py::TestAsyncForLoop::test_looploop tests/test_async.py::TestAsyncForLoop::test_scoped_loop_var tests/test_async.py::TestAsyncForLoop::test_scoped_special_var -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__jinja__async-string-iteration__logic-algorithm__76a671d9_claude-opus-4.6_78je8s_8/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__jinja__async-string-iteration__logic-algorithm__76a671d9_claude-opus-4.6_78je8s_8/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-30f8a80b bash -c "cd /repo && python3 -m pytest tests/test_async.py::TestAsyncForLoop::test_looploop tests/test_async.py::TestAsyncForLoop::test_scoped_loop_var tests/test_async.py::TestAsyncForLoop::test_scoped_special_var -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__jinja__async-string-iteration__logic-algorithm__76a671d9_claude-opus-4.6_78je8s_8/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
