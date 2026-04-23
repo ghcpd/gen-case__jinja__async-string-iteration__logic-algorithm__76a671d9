@@ -135,6 +135,20 @@ def auto_aiter(
     return _IteratorToAsyncIterator(iter(iterable))
 
 
+def auto_aiter_for_loop(
+    iterable: "t.AsyncIterable[V] | t.Iterable[V]",
+) -> "t.AsyncIterator[V]":
+    """Convert an iterable to an async iterator using normal Python iteration.
+
+    Async template ``for`` loops should preserve string iteration so nested
+    loops over string rows continue to yield individual characters.
+    """
+    if hasattr(iterable, "__aiter__"):
+        return iterable.__aiter__()
+
+    return _IteratorToAsyncIterator(iter(iterable))
+
+
 async def auto_to_list(
     value: "t.AsyncIterable[V] | t.Iterable[V]",
 ) -> list["V"]:

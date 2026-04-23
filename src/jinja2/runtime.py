@@ -11,6 +11,7 @@ from markupsafe import Markup
 from markupsafe import soft_str
 
 from .async_utils import auto_aiter
+from .async_utils import auto_aiter_for_loop
 from .async_utils import auto_await  # noqa: F401
 from .async_utils import is_common_primitive
 from .exceptions import TemplateNotFound  # noqa: F401
@@ -64,6 +65,7 @@ exported = [
 async_exported = [
     "AsyncLoopContext",
     "auto_aiter",
+    "auto_aiter_for_loop",
     "auto_await",
 ]
 
@@ -590,11 +592,7 @@ class LoopContext:
 
 
 class AsyncLoopContext(LoopContext):
-    """Async version of :class:`LoopContext`.  Uses :func:`auto_aiter`
-    to convert sync iterables into async iterators, which includes
-    async-safe handling of string types (strings are treated as single
-    values rather than sequences of characters).
-    """
+    """Async version of :class:`LoopContext`."""
 
     _iterator: t.AsyncIterator[t.Any]  # type: ignore
 
@@ -602,7 +600,7 @@ class AsyncLoopContext(LoopContext):
     def _to_iterator(  # type: ignore
         iterable: t.Iterable[V] | t.AsyncIterable[V],
     ) -> t.AsyncIterator[V]:
-        return auto_aiter(iterable)
+        return auto_aiter_for_loop(iterable)
 
     @property
     async def length(self) -> int:  # type: ignore
