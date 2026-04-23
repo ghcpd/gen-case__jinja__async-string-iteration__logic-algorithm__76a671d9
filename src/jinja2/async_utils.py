@@ -127,11 +127,6 @@ def auto_aiter(
 ) -> "t.AsyncIterator[V]":
     if hasattr(iterable, "__aiter__"):
         return iterable.__aiter__()
-    # Guard against iterating a string character-by-character in async
-    # mode.  Iterating individual characters is almost never intended in
-    # template rendering and loses type information (e.g. Markup safety).
-    if isinstance(iterable, str):
-        return _IteratorToAsyncIterator(iter(t.cast("list[V]", [iterable])))
     return _IteratorToAsyncIterator(iter(iterable))
 
 
