@@ -1205,7 +1205,7 @@ class CodeGenerator(NodeVisitor):
             self.writeline(self.choose_async("async for ", "for "))
             self.visit(node.target, loop_frame)
             self.write(" in ")
-            self.write(self.choose_async("auto_aiter(fiter)", "fiter"))
+            self.write(self.choose_async("auto_aiter_for_loop(fiter)", "fiter"))
             self.write(":")
             self.indent()
             self.writeline("if ", node.test)
@@ -1259,7 +1259,7 @@ class CodeGenerator(NodeVisitor):
             self.write("reciter")
         else:
             if self.environment.is_async and not extended_loop:
-                self.write("auto_aiter(")
+                self.write("auto_aiter_for_loop(")
             self.visit(node.iter, frame)
             if self.environment.is_async and not extended_loop:
                 self.write(")")
@@ -1299,7 +1299,7 @@ class CodeGenerator(NodeVisitor):
             self.start_write(frame, node)
             self.write(f"{self.choose_async('await ')}loop(")
             if self.environment.is_async:
-                self.write("auto_aiter(")
+                self.write("auto_aiter_for_loop(")
             self.visit(node.iter, frame)
             if self.environment.is_async:
                 self.write(")")
